@@ -1,7 +1,6 @@
-// API utility for making HTTP requests
-import {BASE_URL} from '@env';
-// console.log(BASE_URL);
-// const BASE_URL = process.env.BASE_URL;
+
+// const BASE_URL = "https://healthcare-react-native-app.vercel.app/api";
+const BASE_URL = "https://541b8386100a.ngrok-free.app/api";
 
 interface ApiResponse<T = any> {
   success: boolean;
@@ -26,6 +25,7 @@ class Api {
       });
 
       console.log(response)
+
       const data = await response.json();
       console.log(data);
 

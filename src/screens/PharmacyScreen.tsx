@@ -8,6 +8,7 @@ import {
   Image,
   Alert,
   ActivityIndicator,
+  FlatList,
 } from 'react-native';
 import FilePicker from '../utils/filePicker';
 import CloudinaryService from '../services/cloudinaryService';
@@ -18,6 +19,15 @@ interface HeaderProps {
   title: string;
   showBackButton?: boolean;
   onBackPress?: () => void;
+}
+
+interface PharmacyCardProps {
+  name: string;
+  distance: string;
+  rating: string;
+  reviewCount: string;
+  imageUri: any;
+  showRatingIcon?: boolean;
 }
 
 const Header: React.FC<HeaderProps> = ({ 
@@ -58,27 +68,25 @@ const Header: React.FC<HeaderProps> = ({
   showRatingIcon = true,
 }) => {
   return (
-    <TouchableOpacity className="flex-row items-center p-4 bg-white rounded-lg shadow-sm mb-3 mx-4">
+    <TouchableOpacity style={styles.pharmacyCard}>
       <Image
-        source={{ uri: imageUri }}
-        className="w-16 h-16 rounded-lg mr-4"
+        source={ imageUri }
+        style={styles.pharmacyCardImage}
         resizeMode="cover"
       />
-      <View className="flex-1">
-        <Text className="text-lg font-semibold text-gray-900 mb-1">{name}</Text>
-        <Text className="text-sm text-gray-600 mb-2">{distance}</Text>
-        <View className="flex-row items-center">
+      <View style={styles.pharmacyCardContent}>
+        <Text style={styles.pharmacyCardName}>{name}</Text>
+        <Text style={styles.pharmacyCardDistance}>{distance}</Text>
+        <View style={styles.pharmacyCardRating}>
           {showRatingIcon && (
             <Image
-              source={{
-                uri: "https://api.builder.io/api/v1/image/assets/TEMP/09a917b2f278ab0b9e6da58e6450e8c665a92f0b?placeholderIfAbsent=true&apiKey=6e0bb11149a544a2a1b515d233ddad16",
-              }}
-              className="w-4 h-4 mr-1"
+              source={imageUri}
+              style={styles.pharmacyCardStarIcon}
               resizeMode="contain"
             />
           )}
-          <Text className="text-sm font-medium text-gray-800 mr-1">{rating}</Text>
-          <Text className="text-sm text-gray-500">{reviewCount}</Text>
+          <Text style={styles.pharmacyCardRatingText}>{rating}</Text>
+          <Text style={styles.pharmacyCardReviewCount}>{reviewCount}</Text>
         </View>
       </View>
     </TouchableOpacity>
@@ -93,7 +101,7 @@ const pharmacyData = [
     distance: "5km Away",
     rating: "4.5",
     reviewCount: "(120 review)",
-    imageUri: "https://api.builder.io/api/v1/image/assets/TEMP/d2c1b24a7a5e483d3c5a5d57cec11c27c8fd1973?placeholderIfAbsent=true&apiKey=6e0bb11149a544a2a1b515d233ddad16",
+    imageUri: require('../assets/1.png'),
     showRatingIcon: true,
   },
   {
@@ -102,7 +110,7 @@ const pharmacyData = [
     distance: "5km Away",
     rating: "4.5",
     reviewCount: "(120 review)",
-    imageUri: "https://api.builder.io/api/v1/image/assets/TEMP/ff38195f4489304330ca8a825f7f794761cd7ed6?placeholderIfAbsent=true&apiKey=6e0bb11149a544a2a1b515d233ddad16",
+    imageUri: require('../assets/2.png'),
     showRatingIcon: true,
   },
   {
@@ -111,7 +119,7 @@ const pharmacyData = [
     distance: "5km Away",
     rating: "4.5",
     reviewCount: "(120 review)",
-    imageUri: "https://api.builder.io/api/v1/image/assets/TEMP/8559cde1d85afa8752521dd1ea31d0054ba77f05?placeholderIfAbsent=true&apiKey=6e0bb11149a544a2a1b515d233ddad16",
+    imageUri: require('../assets/1.png'),
     showRatingIcon: false,
   },
   {
@@ -120,7 +128,7 @@ const pharmacyData = [
     distance: "5km Away",
     rating: "4.5",
     reviewCount: "(120 review)",
-    imageUri: "https://api.builder.io/api/v1/image/assets/TEMP/8559cde1d85afa8752521dd1ea31d0054ba77f05?placeholderIfAbsent=true&apiKey=6e0bb11149a544a2a1b515d233ddad16",
+    imageUri: require('../assets/2.png'),
     showRatingIcon: false,
   },
 ];
@@ -131,31 +139,33 @@ const pharmacyData = [
 
  const PharmacyFinder: React.FC = () => {
   return (
-    <View className="flex-1 bg-gray-50">
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+    <View style={styles.pharmacyFinderContainer}>
+      <ScrollView style={styles.pharmacyFinderScroll} showsVerticalScrollIndicator={false}>
 
-        <View className="px-4 py-4 bg-white">
-          <Text className="text-2xl font-bold text-gray-900">Pharmacy Nearby</Text>
-        </View>
 
-        <View className="py-4">
-          {pharmacyData.map((pharmacy) => (
-            <PharmacyCard
-              key={pharmacy.id}
-              name={pharmacy.name}
-              distance={pharmacy.distance}
-              rating={pharmacy.rating}
-              reviewCount={pharmacy.reviewCount}
-              imageUri={pharmacy.imageUri}
-              showRatingIcon={pharmacy.showRatingIcon}
+
+        <View style={styles.pharmacyFinderList}>
+
+              <FlatList 
+              horizontal={true}
+              data={pharmacyData}
+              renderItem={({item}) => (
+                <PharmacyCard
+                  name={item.name}
+                  distance={item.distance}
+                  rating={item.rating}
+              key={item.id}
+              reviewCount={item.reviewCount}
+              imageUri={item.imageUri}
+              showRatingIcon={item.showRatingIcon}
             />
-          ))}
+              )}
+              keyExtractor={(item) => item.id.toString()}
+              />
         </View>
 
-        {/* <UploadPrescription /> */}
       </ScrollView>
 
-      {/* <BottomNavigation /> */}
     </View>
   );
 };
@@ -171,22 +181,26 @@ const PharmacyScreen = () => {
 
 
 
-  const handleUploadLink = async () => {
+  const handleCameraAndGallery = async () => {
     try {
       setIsUploading(true);
       setUploadProgress('Selecting file...');
 
+      console.log('Starting camera/gallery selection...');
       const fileResult = await FilePicker.pickPrescriptionFile();
 
       if (!fileResult.success) {
         if (!fileResult.cancelled) {
+          console.log('Camera/gallery error:', fileResult.error);
           Alert.alert('Error', fileResult.error || 'Failed to select file');
         }
         return;
       }
 
+      console.log('File selected from camera/gallery:', fileResult.file);
       setUploadProgress('Uploading to cloud...');
       const uploadResult = await CloudinaryService.uploadPrescription(fileResult.file);
+      console.log('Camera/gallery upload result:', uploadResult);
 
       if (uploadResult.success) {
         setUploadedFile(uploadResult.data);
@@ -197,10 +211,12 @@ const PharmacyScreen = () => {
           [{ text: 'OK', onPress: () => setUploadProgress('') }]
         );
       } else {
+        console.log('Camera/gallery upload failed:', uploadResult.error);
         Alert.alert('Upload Failed', uploadResult.error || 'Failed to upload file');
         setUploadProgress('');
       }
     } catch (error) {
+      console.error('Camera/gallery error:', error);
       Alert.alert('Error', 'An unexpected error occurred');
       setUploadProgress('');
     } finally {
@@ -208,22 +224,29 @@ const PharmacyScreen = () => {
     }
   };
 
+
+
   const handleUploadFile = async () => {
     try {
       setIsUploading(true);
       setUploadProgress('Opening file picker...');
 
+      console.log('Starting file upload process...');
       const fileResult = await FilePicker.pickDocument();
 
       if (!fileResult.success) {
         if (!fileResult.cancelled) {
+          console.log('File picker error:', fileResult.error);
           Alert.alert('Error', fileResult.error || 'Failed to select document');
         }
         return;
       }
 
+      console.log('File selected:', fileResult.file);
       setUploadProgress('Uploading document...');
+      
       const uploadResult = await CloudinaryService.uploadDocument(fileResult.file);
+      console.log('Upload result:', uploadResult);
 
       if (uploadResult.success) {
         setUploadedFile(uploadResult.data);
@@ -234,10 +257,12 @@ const PharmacyScreen = () => {
           [{ text: 'OK', onPress: () => setUploadProgress('') }]
         );
       } else {
+        console.log('Upload failed:', uploadResult.error);
         Alert.alert('Upload Failed', uploadResult.error || 'Failed to upload document');
         setUploadProgress('');
       }
     } catch (error) {
+      console.error('Upload error:', error);
       Alert.alert('Error', 'An unexpected error occurred');
       setUploadProgress('');
     } finally {
@@ -295,7 +320,7 @@ const PharmacyScreen = () => {
                 styles.uploadOption,
                 isUploading && styles.uploadOptionDisabled
               ]}
-              onPress={handleUploadLink}
+              onPress={handleCameraAndGallery}
               disabled={isUploading}
             >
               <View style={styles.uploadIcon}>
@@ -305,7 +330,7 @@ const PharmacyScreen = () => {
                   <Text style={styles.linkSymbol}>📷</Text>
                 </View>
               </View>
-              <Text style={styles.uploadOptionText}>Take Photo</Text>
+              <Text style={styles.uploadOptionText}>Camera & Gallery</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -324,7 +349,10 @@ const PharmacyScreen = () => {
               </View>
               <Text style={styles.uploadOptionText}>Upload File</Text>
             </TouchableOpacity>
+
           </View>
+
+        
         </View>
 
         <TouchableOpacity style={styles.continueButton} onPress={handleContinue}>
@@ -354,7 +382,7 @@ const styles = StyleSheet.create({
   pharmacyContainer: {
     marginBottom: 30,
   },
-  pharmacyCard: {
+  pharmacyCardOld: {
     backgroundColor: '#FFFFFF',
     borderRadius: 15,
     marginBottom: 15,
@@ -571,6 +599,83 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#FFFFFF',
   },
+  // Pharmacy Card styles
+  pharmacyCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    marginBottom: 12,
+    // marginHorizontal: 16,
+  },
+  pharmacyCardImage: {
+    width: 64,
+    height: 64,
+    borderRadius: 8,
+    marginRight: 16,
+  },
+  pharmacyCardContent: {
+    flex: 1,
+  },
+  pharmacyCardName: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#111827',
+    marginBottom: 4,
+  },
+  pharmacyCardDistance: {
+    fontSize: 14,
+    color: '#6B7280',
+    marginBottom: 8,
+  },
+  pharmacyCardRating: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  pharmacyCardStarIcon: {
+    width: 16,
+    height: 16,
+    marginRight: 4,
+  },
+  pharmacyCardRatingText: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#1F2937',
+    marginRight: 4,
+  },
+  pharmacyCardReviewCount: {
+    fontSize: 14,
+    color: '#6B7280',
+  },
+  // Pharmacy Finder styles
+  pharmacyFinderContainer: {
+    flex: 1,
+    backgroundColor: '#F9FAFB',
+  },
+  pharmacyFinderScroll: {
+    flex: 1,
+  },
+  pharmacyFinderHeader: {
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    backgroundColor: '#FFFFFF',
+  },
+  pharmacyFinderTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#111827',
+  },
+  pharmacyFinderList: {
+    paddingVertical: 16,
+    flexDirection:'row',
+  
+  },
+
 });
 
 export default PharmacyScreen;
@@ -580,8 +685,7 @@ const HeaderStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 15,
-    paddingTop: 50,
+    paddingTop: 10,
     backgroundColor: '#FFFFFF',
   },
   leftSection: {
@@ -594,7 +698,7 @@ const HeaderStyles = StyleSheet.create({
     padding: 5,
   },
   backArrow: {
-    fontSize: 24,
+    fontSize: 35,
     fontWeight: 'bold',
     color: '#000000',
   },

@@ -108,7 +108,7 @@ const LoginScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
         >
           <View style={styles.logo}>
             {/* <Text style={styles.logoText}>+</Text> */}
-          <Image source={require('./logo.png')} />
+          <Image source={require('../assets/logo.png')} />
 
           </View>
           <Text style={styles.title}>Welcome Back</Text>

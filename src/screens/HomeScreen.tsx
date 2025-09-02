@@ -13,72 +13,115 @@ import Header from '../components/Header';
 
 interface NavigationItemProps {
   title: string;
-  iconUri: string;
+  iconUri: any;
   onPress?: () => void;
 }
 
 const NavigationItem: React.FC<NavigationItemProps> = ({ title, iconUri, onPress }) => (
-  <TouchableOpacity onPress={onPress} className="flex-1 items-center">
-    <View className="mb-2">
+  <TouchableOpacity onPress={onPress} style={styles.navigationItem}>
+      <Text style={styles.navigationText}>{title}</Text>
+
+    <View style={styles.navigationIconContainer}>
       <Image
-        source={{ uri: iconUri }}
-        className="w-12 h-12"
+        source={iconUri}
+        style={styles.navigationIcon}
         resizeMode="contain"
       />
     </View>
-    <Text className="text-sm text-gray-700 text-center">{title}</Text>
   </TouchableOpacity>
 );
 
-export const NavigationGrid: React.FC = () => {
+export const NavigationGrid: React.FC = ({navigation}) => {
   return (
-    <View className="px-4 py-6">
-      <View className="flex-row mb-4">
-        <View className="flex-1 flex-row items-center">
-          <Image
-            source={{
-              uri: "https://api.builder.io/api/v1/image/assets/TEMP/ebf7ae90f3c570de70c6aa3f594e03b261d1fb8d?placeholderIfAbsent=true&apiKey=6e0bb11149a544a2a1b515d233ddad16",
-            }}
-            className="w-8 h-8 mr-3"
-            resizeMode="contain"
-          />
-          <View className="flex-1 h-px bg-gray-200" />
-        </View>
+    <View style={styles.navigationGrid}>
+  
+      <View style={styles.navigationRow}>
         <NavigationItem
           title="Questions"
-          iconUri="https://api.builder.io/api/v1/image/assets/TEMP/c55ce8161d88625b562bdbf362a687a3af23ad50?placeholderIfAbsent=true&apiKey=6e0bb11149a544a2a1b515d233ddad16"
+          iconUri={require("../assets/question.png")}
         />
-      </View>
-
-      <View className="flex-row">
         <NavigationItem
           title="Reminders"
-          iconUri="https://api.builder.io/api/v1/image/assets/TEMP/9ddf382945f19694bdb4e20309ea2ab518f8b731?placeholderIfAbsent=true&apiKey=6e0bb11149a544a2a1b515d233ddad16"
+          iconUri={require("../assets/remainder.png")}
+          onPress={() => navigation.navigate("Records")}
         />
-        <Image
-          source={{
-            uri: "https://api.builder.io/api/v1/image/assets/TEMP/4b33abecf8261c250fdf3aa80c7f5719df2f4f98?placeholderIfAbsent=true&apiKey=6e0bb11149a544a2a1b515d233ddad16",
-          }}
-          className="w-8 h-8 mx-4 self-center"
-          resizeMode="contain"
-        />
+      
       </View>
 
-      <View className="flex-row mt-4">
+      <View style={styles.navigationRowBottom}>
         <NavigationItem
           title="Messages"
-          iconUri="https://api.builder.io/api/v1/image/assets/TEMP/5c6bbc54e4e3ab3c0b2e4ee71bea37899b2b55fc?placeholderIfAbsent=true&apiKey=6e0bb11149a544a2a1b515d233ddad16"
+          iconUri={require("../assets/message.png")}
         />
         <NavigationItem
           title="Calendar"
-          iconUri="https://api.builder.io/api/v1/image/assets/TEMP/2c31f698330f391cf2135e6b16be69e1331b4bca?placeholderIfAbsent=true&apiKey=6e0bb11149a544a2a1b515d233ddad16"
+          iconUri={require("../assets/calender.png")}
         />
       </View>
     </View>
   );
 };
 
-const HomeScreen: React.FC = () => {
+
+ const MedicalService: React.FC = () => {
+  return (
+    <View style={styles.medicalServiceContainer}>
+      <View style={styles.medicalServiceRow}>
+        <View style={styles.medicalServiceContent}>
+          <View style={styles.medicalServiceTitleContainer}>
+            <Text style={styles.medicalServiceTitle}>
+              Get the Best{'\n'}Medical Service
+            </Text>
+          </View>
+          <Text style={styles.medicalServiceDescription}>
+            Rem illum facere quo corporis Quis in saepe itaque ut quos pariatur. 
+          </Text>
+        </View>
+        <View style={styles.medicalServiceImageContainer}>
+          <Image
+            source={require("../assets/doctor.png")}
+            style={styles.medicalServiceImage}
+            resizeMode="contain"
+          />
+        </View>
+      </View>
+    </View>
+  );
+};
+
+
+
+ const HealthProductsBanner: React.FC = () => {
+  return (
+    <View style={styles.healthProductsBanner}>
+      <View style={styles.healthProductsRow}>
+        <View style={styles.healthProductsContent}>
+          <Text style={styles.healthProductsPercentage}>
+            80 %
+          </Text>
+          <Text style={styles.healthProductsText}>
+            On Health Products
+          </Text>
+          <TouchableOpacity style={styles.healthProductsButton}>
+            <Text style={styles.healthProductsButtonText}>
+              SHOP NOW
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <View style={styles.healthProductsImageContainer}>
+          <Image
+            source={require("../assets/goli.png")}
+            style={styles.healthProductsImage}
+            resizeMode="contain"
+          />
+        </View>
+      </View>
+    </View>
+  );
+};
+
+
+const HomeScreen: React.FC = ({navigation}) => {
   return (
     <View style={styles.container}>
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
@@ -87,26 +130,8 @@ const HomeScreen: React.FC = () => {
         <Header/>
 
        
-       <NavigationGrid/>
-        {/* Menu Grid */}
-        {/* <View style={styles.menuGrid}>
-          <TouchableOpacity style={styles.menuItem}>
-            <Text style={styles.menuText}>Questions</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.menuItem}>
-            <Text style={styles.menuText}>Reminders</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.menuItem}>
-            <Text style={styles.menuText}>Messages</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.menuItem}>
-            <Text style={styles.menuText}>Calendar</Text>
-          </TouchableOpacity>
-        </View> */}
-
+       <NavigationGrid navigation={navigation}/>
+      
         {/* Upload Prescription Section */}
         <View style={styles.prescriptionSection}>
           <Text style={styles.prescriptionTitle}>UPLOAD PRESCRIPTION</Text>
@@ -121,32 +146,9 @@ const HomeScreen: React.FC = () => {
           </View>
         </View>
 
-        {/* Medical Service Card */}
-        <View className="w-full h-full bg-red-500">
-          <View style={styles.serviceContent}>
-            <Text style={styles.serviceTitle}>Get the Best {'\n'}Medical Service</Text>
-            <Text style={styles.serviceDescription}>
-              Rem illum facere quo corporis Quis in saepe itaque ut quos pariatur. Qui numquam rerum hic repudiandae rerum id amet tempore nam molestias omnis qui earum voluptatem!
-            </Text>
-          </View>
-          <View style={styles.serviceImagePlaceholder} />
-        </View>
+        <MedicalService/>
+        <HealthProductsBanner/>
 
-        {/* Discount Offer Card */}
-        <View style={styles.discountCard}>
-          <View style={styles.discountContent}>
-            <View style={styles.discountTextContainer}>
-              <Text style={styles.discountPercentage}>80 %</Text>
-              <Text style={styles.discountUpto}>UPTO</Text>
-              <Text style={styles.discountOffer}>offer</Text>
-              <Text style={styles.discountProducts}>On Health Products</Text>
-            </View>
-            <TouchableOpacity style={styles.shopButton}>
-              <Text style={styles.shopButtonText}>SHOP NOW</Text>
-            </TouchableOpacity>
-          </View>
-          <View style={styles.discountImagePlaceholder} />
-        </View>
 
       </ScrollView>
 
@@ -163,7 +165,154 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
   },
- 
+  // Navigation styles
+  navigationItem: {
+    borderWidth:1,
+    borderBlockColor:'black',
+    flex: 1,
+    alignItems: 'center',
+    display:'flex',
+    flexDirection:'row',
+    columnGap:4,
+    marginBottom:8,
+    marginRight:16,
+    borderRadius:10,
+    paddingHorizontal:10,
+    justifyContent:'space-between',
+    paddingTop:5
+  },
+  navigationIconContainer: {
+    marginBottom: 8,
+  },
+  navigationIcon: {
+    width: 40,
+    height: 40,
+  },
+  navigationText: {
+    fontSize: 16,
+    color: '#374151',
+    textAlign: 'center',
+  },
+  navigationGrid: {
+    paddingHorizontal: 16,
+    paddingVertical: 15,
+  },
+  navigationRow: {
+    flexDirection: 'row',
+    marginBottom: 8,
+  },
+  navigationLeft: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  navigationDivider: {
+    width: 32,
+    height: 32,
+    marginRight: 12,
+  },
+  navigationLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#E5E7EB',
+  },
+  navigationCenterIcon: {
+    width: 32,
+    height: 32,
+    marginHorizontal: 16,
+    alignSelf: 'center',
+  },
+  navigationRowBottom: {
+    flexDirection: 'row',
+    marginTop: 16,
+  },
+  // Medical Service styles
+  medicalServiceContainer: {
+    // paddingHorizontal: 16,
+    // paddingVertical: 32,
+    backgroundColor: '#C8F5C4',
+    margin:20,
+    padding:10,
+    borderRadius:10,
+    paddingTop:25,
+    paddingLeft:20
+    // padding:40
+  },
+  medicalServiceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  medicalServiceContent: {
+    flex: 1,
+    paddingRight: 16,
+  },
+  medicalServiceTitleContainer: {
+    marginBottom: 16,
+  },
+  medicalServiceTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#1F2937',
+    lineHeight: 32,
+  },
+  medicalServiceDescription: {
+    color: '#6B7280',
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: 24,
+  },
+  medicalServiceImageContainer: {
+    width: 128,
+  },
+  medicalServiceImage: {
+    width: '100%',
+    height: 128,
+  },
+  healthProductsBanner: {
+    marginHorizontal: 16,
+    marginVertical: 16,
+    backgroundColor: '#FEF3C7',
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
+  healthProductsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  healthProductsContent: {
+    flex: 1,
+    padding: 24,
+  },
+  healthProductsPercentage: {
+    fontSize: 30,
+    fontWeight: 'bold',
+    color: '#EA580C',
+    marginBottom: 4,
+  },
+  healthProductsText: {
+    color: '#374151',
+    fontSize: 14,
+    marginBottom: 16,
+  },
+  healthProductsButton: {
+    backgroundColor: '#F97316',
+    borderRadius: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    alignSelf: 'flex-start',
+  },
+  healthProductsButtonText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+    fontSize: 14,
+  },
+  healthProductsImageContainer: {
+    width: 128,
+  },
+  healthProductsImage: {
+    width: '100%',
+    height: 96,
+  },
   menuGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -196,7 +345,8 @@ const styles = StyleSheet.create({
   },
   prescriptionSection: {
     paddingHorizontal: 31,
-    marginTop: 40,
+    marginTop: 5,
+    marginBottom:20
   },
   prescriptionTitle: {
     fontFamily: 'Baloo Thambi 2',

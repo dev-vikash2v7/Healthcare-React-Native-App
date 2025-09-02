@@ -23,18 +23,12 @@ import Svg, { Path, G, ClipPath, Defs, Rect } from 'react-native-svg';
     </TouchableOpacity>
 
     <View style={styles.logoContainer}>
-      <Image source={require('./logo.png')} />
+      <Image source={require('../assets/logo.png')} style={styles.logo} />
     </View>
 
     <TouchableOpacity style={styles.microphoneButton}>
-      <Svg width="50" height="50" viewBox="0 0 57 58" fill="none">
-        <Path d="M28.5 1C43.6715 1 56 13.5196 56 29C56 44.4804 43.6715 57 28.5 57C13.3285 57 1 44.4804 1 29C1 13.5196 13.3285 1 28.5 1Z" fill="white" stroke="#5F5B5B" strokeWidth="2"/>
-      </Svg>
-      <View style={styles.micIcon}>
-        <Svg width="30" height="30" viewBox="0 0 35 33" fill="none">
-          <Path d="M10.1667 0C7.40625 0 5.16667 1.93164 5.16667 4.3125V11.5C5.16667 13.8809 7.40625 15.8125 10.1667 15.8125C12.9271 15.8125 15.1667 13.8809 15.1667 11.5V4.3125C15.1667 1.93164 12.9271 0 10.1667 0ZM3.5 9.70312C3.5 9.10566 2.94271 8.625 2.25 8.625C1.55729 8.625 1 9.10566 1 9.70312V11.5C1 15.5025 4.44792 18.8088 8.91667 19.3344V20.8438H6.41667C5.72396 20.8438 5.16667 21.3244 5.16667 21.9219C5.16667 22.5193 5.72396 23 6.41667 23H10.1667H13.9167C14.6094 23 15.1667 22.5193 15.1667 21.9219C15.1667 21.3244 14.6094 20.8438 13.9167 20.8438H11.4167V19.3344C15.8854 18.8088 19.3333 15.5025 19.3333 11.5V9.70312C19.3333 9.10566 18.776 8.625 18.0833 8.625C17.3906 8.625 16.8333 9.10566 16.8333 9.70312V11.5C16.8333 14.676 13.849 17.25 10.1667 17.25C6.48437 17.25 3.5 14.676 3.5 11.5V9.70312Z" fill="black"/>
-        </Svg>
-      </View>
+     
+      <Image source={require('../assets/mic.png')} style={styles.micIcon} />
     </TouchableOpacity>
   </View>
 
@@ -55,8 +49,12 @@ import Svg, { Path, G, ClipPath, Defs, Rect } from 'react-native-svg';
     height: 20,
   },
   logoContainer: {
-    width: 37,
-    height: 42,
+    // width: 30,
+    // height: 30,
+  },
+  logo: {
+    width: 60,
+    height: 60,
   },
   logoPlaceholder: {
     width: 37,
@@ -72,9 +70,11 @@ import Svg, { Path, G, ClipPath, Defs, Rect } from 'react-native-svg';
     position: 'relative',
   },
   micIcon: {
-    position: 'absolute',
-    width: 10,
-    height: 23,
+    width: 53,
+    height: 50, 
+    resizeMode: 'contain',
+    marginRight:30
+
   },
  });
 export default Header;

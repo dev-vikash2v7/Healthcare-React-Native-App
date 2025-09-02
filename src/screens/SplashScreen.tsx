@@ -18,46 +18,30 @@ const SplashScreen: React.FC = () => {
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    // Initial logo animation
     Animated.sequence([
       Animated.parallel([
         Animated.timing(logoScale, {
           toValue: 1,
-          duration: 1000,
+          duration: 600,
           easing: Easing.elastic(1.2),
           useNativeDriver: true,
         }),
         Animated.timing(logoOpacity, {
           toValue: 1,
-          duration: 800,
+          duration: 400,
           easing: Easing.out(Easing.cubic),
           useNativeDriver: true,
         }),
       ]),
       Animated.timing(textOpacity, {
         toValue: 1,
-        duration: 600,
+        duration: 300,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
     ]).start();
 
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1.1,
-          duration: 1500,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 1500,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-      ])
-    ).start();
+    
   }, []);
 
   return (
@@ -80,14 +64,13 @@ const SplashScreen: React.FC = () => {
       >
         <View style={styles.logo}>
           <View style={styles.logoInner}>
-          <Image source={require('./logo.png')} />
+          <Image source={require('../assets/logo.png')} />
           </View>
         </View>
 
 
       </Animated.View>
 
-      {/* App title */}
       <Animated.Text
         style={[
           styles.appTitle,
@@ -100,7 +83,6 @@ const SplashScreen: React.FC = () => {
         Healthcare
       </Animated.Text>
 
-      {/* Subtitle */}
       <Animated.Text
         style={[
           styles.appSubtitle,

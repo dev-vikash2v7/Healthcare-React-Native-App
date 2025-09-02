@@ -37,12 +37,10 @@ sudo systemctl start mongod
 
 ```bash
 cd backend
-npm run setup
+
+npm install
 ```
 
-This will create a test user:
-- Email: demo@healthcare.com
-- Password: password123
 
 ### 5. Start Backend Server
 

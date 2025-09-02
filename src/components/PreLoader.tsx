@@ -104,17 +104,7 @@ const PreLoader: React.FC = () => {
         </View>
       </Animated.View>
 
-      {/* Loading Text */}
-      <Animated.Text
-        style={[
-          styles.loadingText,
-          {
-            opacity: textOpacity,
-          },
-        ]}
-      >
-        Loading your health data...
-      </Animated.Text>
+     
 
       {/* Progress Bar */}
       <View style={styles.progressContainer}>
@@ -145,39 +135,6 @@ const PreLoader: React.FC = () => {
         <Text style={styles.dots}>•••</Text>
       </Animated.View>
 
-      {/* Status Messages */}
-      <View style={styles.statusContainer}>
-        <Animated.Text
-          style={[
-            styles.statusText,
-            {
-              opacity: textOpacity,
-            },
-          ]}
-        >
-          Securing your connection...
-        </Animated.Text>
-        <Animated.Text
-          style={[
-            styles.statusText,
-            {
-              opacity: textOpacity,
-            },
-          ]}
-        >
-          Syncing medical records...
-        </Animated.Text>
-        <Animated.Text
-          style={[
-            styles.statusText,
-            {
-              opacity: textOpacity,
-            },
-          ]}
-        >
-          Preparing dashboard...
-        </Animated.Text>
-      </View>
     </View>
   );
 };

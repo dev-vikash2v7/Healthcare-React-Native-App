@@ -115,7 +115,7 @@ const RegisterScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
           ]}
         >
           <View style={styles.logo}>
-            <Image source={require('./logo.png')} />
+            <Image source={require('../assets/logo.png')} />
 
           </View>
           <Text style={styles.title}>Create Account</Text>

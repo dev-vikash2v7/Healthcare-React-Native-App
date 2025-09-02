@@ -10,6 +10,16 @@ export const AppConfig = {
     timeout: 10000,
     retryAttempts: 3,
   },
+
+  // Cloudinary Configuration
+  cloudinary: {
+    cloudName: 'your_cloud_name', // Replace with your actual cloud name
+    apiKey: 'your_api_key', // Replace with your actual API key
+    apiSecret: 'your_api_secret', // Replace with your actual API secret
+    uploadUrl: 'https://api.cloudinary.com/v1_1',
+    allowedFileTypes: ['image/png', 'image/jpeg', 'image/jpg', 'application/pdf'],
+    maxFileSize: 10 * 1024 * 1024, // 10MB
+  },
   
   // Authentication
   auth: {

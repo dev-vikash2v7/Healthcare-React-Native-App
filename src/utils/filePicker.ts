@@ -156,7 +156,8 @@ class FilePicker {
         };
       }
     } catch (error) {
-      if (DocumentPicker.isErrorWithCode(error)) {
+      console.log(error)
+      if ((error)) {
         return {
           success: false,
           cancelled: true
