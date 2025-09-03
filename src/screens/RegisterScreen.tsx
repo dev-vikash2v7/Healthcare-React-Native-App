@@ -81,6 +81,7 @@ const RegisterScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     }
 
     setIsLoading(true);
+    
     try {
       const response = await register(email, password, name);
       if (!response.success) {

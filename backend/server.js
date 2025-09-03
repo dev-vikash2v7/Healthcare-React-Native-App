@@ -18,6 +18,7 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/healthcar
 .catch(err => console.error('MongoDB connection error:', err));
 
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/prescriptions', require('./routes/prescriptions'));
 
 app.get('/', (req, res) => {
   res.json({ message: 'Healthcare Backend API' });

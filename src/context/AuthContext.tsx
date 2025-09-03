@@ -85,7 +85,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       setIsLoading(true);
       const response = await authService.register(email, password, name);
+
       if (response.success && response.token && response.user) {
+        
         await AsyncStorage.setItem('authToken', response.token);
         setUser(response.user);
         setIsAuthenticated(true);

@@ -1,5 +1,5 @@
 import { launchImageLibrary, launchCamera, ImagePickerResponse, MediaType } from 'react-native-image-picker';
-import DocumentPicker from '@react-native-documents/picker';
+import DocumentPicker from 'react-native-document-picker';
 import { Alert, Platform, PermissionsAndroid } from 'react-native';
 
 export interface FilePickerResult {
@@ -137,6 +137,8 @@ class FilePicker {
         ],
         copyTo: 'cachesDirectory',
       });
+
+      console.log('DocumentPicker result:', result);
 
       if (result && result.length > 0) {
         const file = result[0];

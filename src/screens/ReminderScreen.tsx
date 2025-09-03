@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,64 +8,54 @@ import {
   Image,
   Alert,
   Dimensions,
+  ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
+import PrescriptionStorage from '../services/prescriptionStorage';
 
 const { width } = Dimensions.get('window');
 
 interface Prescription {
-  id: string;
+  _id: string;
+  userId: string;
   name: string;
-  date: string;
   type: 'prescription' | 'lab-report' | 'x-ray' | 'other';
   status: 'active' | 'completed' | 'expired';
   reminderDate: string;
   notes?: string;
-  imageUrl?: string;
+  secureUrl: string;
+  uploadDate: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 const ReminderScreen: React.FC = () => {
-  const [prescriptions, setPrescriptions] = useState<Prescription[]>([
-    {
-      id: '1',
-      name: 'Blood Pressure Medication',
-      date: '2024-01-15',
-      type: 'prescription',
-      status: 'active',
-      reminderDate: '2024-01-22',
-      notes: 'Take 1 tablet daily in the morning',
-      imageUrl: require('../assets/doctor.png'),
-    },
-    {
-      id: '2',
-      name: 'Diabetes Management',
-      date: '2024-01-10',
-      type: 'prescription',
-      status: 'active',
-      reminderDate: '2024-01-25',
-      notes: 'Monitor blood sugar levels twice daily',
-      imageUrl: require('../assets/doctor.png'),
-    },
-    {
-      id: '3',
-      name: 'Lab Report - Blood Test',
-      date: '2024-01-08',
-      type: 'lab-report',
-      status: 'completed',
-      reminderDate: '2024-01-15',
-      notes: 'Results are normal, follow up in 3 months',
-      imageUrl: require('../assets/doctor.png'),
-    },
-    {
-      id: '4',
-      name: 'Chest X-Ray',
-      date: '2024-01-05',
-      type: 'x-ray',
-      status: 'completed',
-      reminderDate: '2024-01-12',
-      notes: 'No abnormalities detected',
-      imageUrl: require('../assets/doctor.png'),
-    },
-  ]);
+  const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    loadPrescriptions();
+  }, []);
+
+  const loadPrescriptions = async () => {
+    try {
+      setLoading(true);
+      const data = await PrescriptionStorage.getAllPrescriptions();
+      setPrescriptions(data);
+    } catch (error) {
+      console.error('Error loading prescriptions:', error);
+      Alert.alert('Error', 'Failed to load prescriptions');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await loadPrescriptions();
+    setRefreshing(false);
+  };
 
   const getTypeIcon = (type: string) => {
     switch (type) {
@@ -109,7 +99,7 @@ const ReminderScreen: React.FC = () => {
   const handlePrescriptionPress = (prescription: Prescription) => {
     Alert.alert(
       prescription.name,
-      `Date: ${prescription.date}\nReminder: ${prescription.reminderDate}\n\nNotes: ${prescription.notes || 'No notes available'}`,
+      `Date: ${prescription.uploadDate}\nReminder: ${prescription.reminderDate}\n\nNotes: ${prescription.notes || 'No notes available'}`,
       [{ text: 'OK' }]
     );
   };
@@ -137,7 +127,7 @@ const ReminderScreen: React.FC = () => {
 
       <View style={styles.cardContent}>
         <Text style={styles.prescriptionName}>{prescription.name}</Text>
-        <Text style={styles.prescriptionDate}>Uploaded: {prescription.date}</Text>
+        <Text style={styles.prescriptionDate}>Uploaded: {prescription.uploadDate}</Text>
         <Text style={styles.reminderDate}>Reminder: {prescription.reminderDate}</Text>
         
         {prescription.notes && (
@@ -181,11 +171,22 @@ const ReminderScreen: React.FC = () => {
       </View>
 
 
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        {prescriptions.length > 0 ? (
+      <ScrollView 
+        style={styles.scrollView} 
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
+        }
+      >
+        {loading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#3B82F6" />
+            <Text style={styles.loadingText}>Loading prescriptions...</Text>
+          </View>
+        ) : prescriptions.length > 0 ? (
           <View style={styles.prescriptionsList}>
             {prescriptions.map((prescription) => (
-              <PrescriptionCard key={prescription.id} prescription={prescription} />
+              <PrescriptionCard key={prescription._id} prescription={prescription} />
             ))}
           </View>
         ) : (
@@ -418,6 +419,17 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '600',
+  },
+  loadingContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 60,
+  },
+  loadingText: {
+    fontSize: 16,
+    color: '#64748B',
+    marginTop: 16,
   },
 });
 

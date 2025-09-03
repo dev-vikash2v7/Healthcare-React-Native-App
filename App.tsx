@@ -108,19 +108,23 @@ function App() {
   useEffect(() => {
     const splashTimer = setTimeout(() => {
       setShowSplash(false);
+
       if (isAuthenticated) {
+
         setShowPreLoader(true);
+
         const preLoaderTimer = setTimeout(() => {
           setShowPreLoader(false);
         }, 3000);
+
         return () => clearTimeout(preLoaderTimer);
       }
     }, 3000);
 
     return () => clearTimeout(splashTimer);
-  }, [isAuthenticated]);
+  }, []);
 
-  if (showSplash || isLoading) {
+  if (showSplash || isLoading ) {
     return <SplashScreen />;
   }
 

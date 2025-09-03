@@ -12,6 +12,8 @@ import {
 } from 'react-native';
 import FilePicker from '../utils/filePicker';
 import CloudinaryService from '../services/cloudinaryService';
+import PrescriptionModal from '../components/PrescriptionModal';
+import PrescriptionStorage from '../services/prescriptionStorage';
 
 
 
@@ -177,7 +179,24 @@ const PharmacyScreen = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<any>(null);
   const [uploadProgress, setUploadProgress] = useState<string>('');
+  const [showPrescriptionModal, setShowPrescriptionModal] = useState(false);
 
+  
+  const uploadPrescription = async (file: any) => {
+    const uploadResult = await CloudinaryService.uploadPrescription(file);
+
+    if (uploadResult.success) {
+      setUploadedFile(uploadResult.data);
+      setUploadProgress('Upload successful!');
+      setShowPrescriptionModal(true);
+    } else {
+      console.log('Camera/gallery upload failed:', uploadResult.error);
+      Alert.alert('Upload Failed', uploadResult.error || 'Failed to upload file');
+      setUploadProgress('');
+    }
+
+    return uploadResult;
+  }
 
 
 
@@ -187,6 +206,7 @@ const PharmacyScreen = () => {
       setUploadProgress('Selecting file...');
 
       console.log('Starting camera/gallery selection...');
+
       const fileResult = await FilePicker.pickPrescriptionFile();
 
       if (!fileResult.success) {
@@ -199,22 +219,9 @@ const PharmacyScreen = () => {
 
       console.log('File selected from camera/gallery:', fileResult.file);
       setUploadProgress('Uploading to cloud...');
-      const uploadResult = await CloudinaryService.uploadPrescription(fileResult.file);
-      console.log('Camera/gallery upload result:', uploadResult);
+       await uploadPrescription(fileResult.file);
 
-      if (uploadResult.success) {
-        setUploadedFile(uploadResult.data);
-        setUploadProgress('Upload successful!');
-        Alert.alert(
-          'Success',
-          'Prescription uploaded successfully!',
-          [{ text: 'OK', onPress: () => setUploadProgress('') }]
-        );
-      } else {
-        console.log('Camera/gallery upload failed:', uploadResult.error);
-        Alert.alert('Upload Failed', uploadResult.error || 'Failed to upload file');
-        setUploadProgress('');
-      }
+    
     } catch (error) {
       console.error('Camera/gallery error:', error);
       Alert.alert('Error', 'An unexpected error occurred');
@@ -225,6 +232,42 @@ const PharmacyScreen = () => {
   };
 
 
+
+  const handleSavePrescription = async (prescriptionData: {
+    name: string;
+    type: 'prescription' | 'lab-report' | 'x-ray' | 'other';
+    status: 'active' | 'completed' | 'expired';
+    notes: string;
+    reminderDate: string;
+  }) => {
+    try {
+
+      console.log('Saving prescription...', {
+        ...prescriptionData,
+        cloudinaryData: uploadedFile
+      });
+      setUploadProgress('Saving prescription...');
+      
+      await PrescriptionStorage.savePrescription({
+        ...prescriptionData,
+        cloudinaryData: uploadedFile
+      });
+
+      setUploadProgress('Prescription saved successfully!');
+      setShowPrescriptionModal(false);
+      setUploadedFile(null);
+      
+      Alert.alert(
+        'Success',
+        'Prescription saved successfully!',
+        [{ text: 'OK', onPress: () => setUploadProgress('') }]
+      );
+    } catch (error) {
+      console.error('Error saving prescription:', error);
+      Alert.alert('Error', 'Failed to save prescription. Please try again.');
+      setUploadProgress('');
+    }
+  };
 
   const handleUploadFile = async () => {
     try {
@@ -244,23 +287,17 @@ const PharmacyScreen = () => {
 
       console.log('File selected:', fileResult.file);
       setUploadProgress('Uploading document...');
-      
-      const uploadResult = await CloudinaryService.uploadDocument(fileResult.file);
-      console.log('Upload result:', uploadResult);
 
-      if (uploadResult.success) {
-        setUploadedFile(uploadResult.data);
-        setUploadProgress('Upload successful!');
-        Alert.alert(
-          'Success',
-          'Document uploaded successfully!',
-          [{ text: 'OK', onPress: () => setUploadProgress('') }]
-        );
-      } else {
-        console.log('Upload failed:', uploadResult.error);
-        Alert.alert('Upload Failed', uploadResult.error || 'Failed to upload document');
-        setUploadProgress('');
-      }
+      const file = {
+        uri: fileResult.file.uri,
+        type: fileResult.file.type,
+        fileName: fileResult.file.name,
+        fileSize: fileResult.file.size
+      };
+      
+       await uploadPrescription(file);
+
+    
     } catch (error) {
       console.error('Upload error:', error);
       Alert.alert('Error', 'An unexpected error occurred');
@@ -359,6 +396,14 @@ const PharmacyScreen = () => {
           <Text style={styles.continueButtonText}>Continue</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      {/* Prescription Modal */}
+      <PrescriptionModal
+        visible={showPrescriptionModal}
+        onClose={() => setShowPrescriptionModal(false)}
+        onSave={handleSavePrescription}
+        uploadedImage={uploadedFile}
+      />
     </View>
   );
 };

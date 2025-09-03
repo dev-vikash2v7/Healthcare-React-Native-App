@@ -1,36 +1,29 @@
+import {CLOUDINARY_CLOUD_NAME , CLOUDINARY_API_KEY , CLOUDINARY_API_SECRET , BASE_URL} from '@env';
+
 export const AppConfig = {
-  // App Information
   appName: 'Healthcare',
   appVersion: '1.0.0',
   appDescription: 'Your Health, Our Priority',
   
   // API Configuration
   api: {
-    baseUrl: 'https://your-api-endpoint.com/api',
+    baseUrl: BASE_URL,
     timeout: 10000,
     retryAttempts: 3,
   },
 
-  // Cloudinary Configuration
   cloudinary: {
-    cloudName: 'your_cloud_name', // Replace with your actual cloud name
-    apiKey: 'your_api_key', // Replace with your actual API key
-    apiSecret: 'your_api_secret', // Replace with your actual API secret
+    cloudName: CLOUDINARY_CLOUD_NAME, // Replace with your actual cloud name
+    apiKey: CLOUDINARY_API_KEY, // Replace with your actual API key
+    apiSecret: CLOUDINARY_API_SECRET, // Replace with your actual API secret
     uploadUrl: 'https://api.cloudinary.com/v1_1',
+CLOUDINARY_URL : `cloudinary:/${CLOUDINARY_API_KEY}:${CLOUDINARY_API_SECRET}@${CLOUDINARY_CLOUD_NAME}`,
+
     allowedFileTypes: ['image/png', 'image/jpeg', 'image/jpg', 'application/pdf'],
-    maxFileSize: 10 * 1024 * 1024, // 10MB
+    maxFileSize: 10 * 1024 * 1024, 
   },
   
-  // Authentication
-  auth: {
-    tokenKey: 'authToken',
-    refreshTokenKey: 'refreshToken',
-    tokenExpiryKey: 'tokenExpiry',
-    demoCredentials: {
-      email: 'demo@healthcare.com',
-      password: 'password123',
-    },
-  },
+ 
   
   // Animation Timings
   animations: {

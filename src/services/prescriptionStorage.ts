@@ -1,39 +1,51 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import Api from '../utils/api';
 
 export interface StoredPrescription {
-  id: string;
+  _id: string;
+  userId: string;
+  name: string;
+  type: 'prescription' | 'lab-report' | 'x-ray' | 'other';
+  status: 'active' | 'completed' | 'expired';
+  notes?: string;
+  reminderDate: string;
   publicId: string;
-  secureUrl: string;
-  originalFilename: string;
-  format: string;
-  bytes: number;
+  url: string;
+  originalFilename?: string;
+  format?: string;
+  bytes?: number;
   uploadDate: string;
-  thumbnail?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
-class PrescriptionStorageService {
-  private storageKey = 'uploaded_prescriptions';
 
-  async savePrescription(cloudinaryData: any): Promise<void> {
+class PrescriptionStorageService {
+  
+  async savePrescription(prescriptionData: {
+    name: string;
+    type: 'prescription' | 'lab-report' | 'x-ray' | 'other';
+    status?: 'active' | 'completed' | 'expired';
+    notes?: string;
+    reminderDate: string;
+    cloudinaryData: any;
+  }): Promise<StoredPrescription> {
     try {
-      const prescription: StoredPrescription = {
-        id: `prescription_${Date.now()}`,
-        publicId: cloudinaryData.public_id,
-        secureUrl: cloudinaryData.secure_url,
-        originalFilename: cloudinaryData.original_filename || 'prescription',
-        format: cloudinaryData.format,
-        bytes: cloudinaryData.bytes,
-        uploadDate: new Date().toISOString(),
-        thumbnail: cloudinaryData.secure_url // Use same URL for thumbnail for now
+      const prescription = {
+        name: prescriptionData.name,
+        type: prescriptionData.type,
+        status: prescriptionData.status || 'active',
+        notes: prescriptionData.notes || '',
+        reminderDate: prescriptionData.reminderDate,
+        publicId: prescriptionData.cloudinaryData.public_id,
+        url: prescriptionData.cloudinaryData.secure_url,
+        originalFilename: prescriptionData.cloudinaryData.original_filename || 'prescription',
+        format: prescriptionData.cloudinaryData.format,
+        bytes: prescriptionData.cloudinaryData.bytes,
       };
 
-      const existingPrescriptions = await this.getAllPrescriptions();
-      const updatedPrescriptions = [prescription, ...existingPrescriptions];
-      
-      await AsyncStorage.setItem(
-        this.storageKey, 
-        JSON.stringify(updatedPrescriptions)
-      );
+      const response = await Api.post('/api/prescriptions', prescription);
+      return response.data;
+
     } catch (error) {
       console.error('Error saving prescription:', error);
       throw new Error('Failed to save prescription');
@@ -42,8 +54,8 @@ class PrescriptionStorageService {
 
   async getAllPrescriptions(): Promise<StoredPrescription[]> {
     try {
-      const stored = await AsyncStorage.getItem(this.storageKey);
-      return stored ? JSON.parse(stored) : [];
+      const response = await Api.get('/api/prescriptions');
+      return response.data;
     } catch (error) {
       console.error('Error getting prescriptions:', error);
       return [];
@@ -52,18 +64,28 @@ class PrescriptionStorageService {
 
   async deletePrescription(id: string): Promise<void> {
     try {
-      const prescriptions = await this.getAllPrescriptions();
-      const filtered = prescriptions.filter(p => p.id !== id);
-      await AsyncStorage.setItem(this.storageKey, JSON.stringify(filtered));
+      await Api.delete(`/api/prescriptions/${id}`);
     } catch (error) {
       console.error('Error deleting prescription:', error);
       throw new Error('Failed to delete prescription');
     }
   }
 
+  async updatePrescription(id: string, updates: Partial<StoredPrescription>): Promise<StoredPrescription> {
+    try {
+      const response = await Api.put(`/api/prescriptions/${id}`, updates);
+      return response.data;
+    } catch (error) {
+      console.error('Error updating prescription:', error);
+      throw new Error('Failed to update prescription');
+    }
+  }
+
   async clearAllPrescriptions(): Promise<void> {
     try {
-      await AsyncStorage.removeItem(this.storageKey);
+      // Get all prescriptions and delete them one by one
+      const prescriptions = await this.getAllPrescriptions();
+      await Promise.all(prescriptions.map(p => this.deletePrescription(p._id)));
     } catch (error) {
       console.error('Error clearing prescriptions:', error);
       throw new Error('Failed to clear prescriptions');

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -31,7 +31,7 @@ const NavigationItem: React.FC<NavigationItemProps> = ({ title, iconUri, onPress
   </TouchableOpacity>
 );
 
-export const NavigationGrid: React.FC = ({navigation}) => {
+ const NavigationGrid: React.FC<{navigation : any}> = ({navigation}) => {
   return (
     <View style={styles.navigationGrid}>
   
@@ -121,7 +121,11 @@ export const NavigationGrid: React.FC = ({navigation}) => {
 };
 
 
-const HomeScreen: React.FC = ({navigation}) => {
+const HomeScreen: React.FC<  {navigation:any}> = ({navigation} ) => {
+
+   
+
+
   return (
     <View style={styles.container}>
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
