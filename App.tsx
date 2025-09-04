@@ -109,25 +109,23 @@ function BottomTabNavigator() {
 function App() {
   const { isLoading, isAuthenticated } = useAuth();
   const [showSplash, setShowSplash] = useState(true);
-  const [showPreLoader, setShowPreLoader] = useState(false);
+  const [showPreLoader, setShowPreLoader] = useState(true);
 
   useEffect(() => {
+
     const splashTimer = setTimeout(() => {
       setShowSplash(false);
 
-      if (isAuthenticated) {
+     setTimeout(() => {
+        setShowPreLoader(false);
+      }, 3000);
 
-        setShowPreLoader(true);
+      return ()  => clearTimeout(splashTimer);
+    },  3000)
 
-        const preLoaderTimer = setTimeout(() => {
-          setShowPreLoader(false);
-        }, 3000);
+    
 
-        return () => clearTimeout(preLoaderTimer);
-      }
-    }, 3000);
 
-    return () => clearTimeout(splashTimer);
   }, []);
 
   if (showSplash || isLoading ) {

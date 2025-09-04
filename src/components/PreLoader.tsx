@@ -8,9 +8,9 @@ import {
   Easing,
 } from 'react-native';
 
-const { width, height } = Dimensions.get('window');
 
 const PreLoader: React.FC = () => {
+
   const logoScale = useRef(new Animated.Value(0.5)).current;
   const logoRotation = useRef(new Animated.Value(0)).current;
   const textOpacity = useRef(new Animated.Value(0)).current;
@@ -78,14 +78,12 @@ const PreLoader: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      {/* Background */}
       <View style={styles.background}>
         <View style={styles.circle1} />
         <View style={styles.circle2} />
         <View style={styles.circle3} />
       </View>
 
-      {/* Logo */}
       <Animated.View
         style={[
           styles.logoContainer,
@@ -106,7 +104,7 @@ const PreLoader: React.FC = () => {
 
      
 
-      {/* Progress Bar */}
+      
       <View style={styles.progressContainer}>
         <View style={styles.progressBar}>
           <Animated.View
@@ -123,7 +121,7 @@ const PreLoader: React.FC = () => {
         </View>
       </View>
 
-      {/* Loading Dots */}
+      
       <Animated.View
         style={[
           styles.dotsContainer,
