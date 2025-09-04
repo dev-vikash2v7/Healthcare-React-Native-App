@@ -10,8 +10,11 @@ import {
   Image,
   Alert,
   Dimensions,
+  Button,
 } from 'react-native';
-// import { Picker } from '@react-native-picker/picker';
+import { Picker } from '@react-native-picker/picker';
+import DatePicker from 'react-native-date-picker';
+
 
 const { width } = Dimensions.get('window');
 
@@ -20,10 +23,12 @@ interface PrescriptionModalProps {
   onClose: () => void;
   onSave: (prescriptionData: {
     name: string;
-    type: 'prescription' | 'lab-report' | 'x-ray' | 'other';
+    type: 'prescription' | 'lab-report' | 'x-ray' | 'medicine' | 'other';
     status: 'active' | 'completed' | 'expired';
     notes: string;
-    remindertime: string;
+    takingTime: string;
+    startingDate: Date;
+    takingDays: number;
   }) => void;
   uploadedImage: any;
 }
@@ -35,12 +40,15 @@ const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
   uploadedImage,
 }) => {
   const [name, setName] = useState('');
-  const [type, setType] = useState<'prescription' | 'lab-report' | 'x-ray' | 'other'>('prescription');
+  const [type, setType] = useState<'prescription' | 'lab-report' | 'x-ray' | 'medicine' | 'other'>('prescription');
   const [status, setStatus] = useState<'active' | 'completed' | 'expired'>('active');
   const [notes, setNotes] = useState('');
-  const [reminderTime, setReminderTime] = useState('');
-  const [takingDays, setTakingDays] = useState(0);
+  const [startingDate, setStartingDate] = useState(new Date());
   const [takingTime, setTakingTime] = useState('');
+  const [takingDays, setTakingDays] = useState(1);  
+
+  const [showStartingDatePicker, setShowStartingDatePicker] = useState(false);
+  const [showTimePicker, setShowTimePicker] = useState(false);
 
   const handleSave = () => {
     if (!name.trim()) {
@@ -48,25 +56,19 @@ const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
       return;
     }
 
-    if (!remindertime.trim()) {
-      Alert.alert('Error', 'Please select a reminder time');
-      return;
-    }
+   
 
     onSave({
       name: name.trim(),
       type,
       status,
       notes: notes.trim(),
-      remindertime,
+      takingTime,
+      startingDate , 
+      takingDays
     });
 
-    // Reset form
-    setName('');
-    setType('prescription');
-    setStatus('active');
-    setNotes('');
-    setRemindertime('');
+    handleClose();
   };
 
   const handleClose = () => {
@@ -75,7 +77,9 @@ const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
     setType('prescription');
     setStatus('active');
     setNotes('');
-    setRemindertime('');
+      setTakingTime('');
+    setStartingDate(new Date());
+    setTakingDays(0);
     onClose();
   };
 
@@ -120,14 +124,29 @@ const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
               />
             </View>
 
-            {/* <View style={styles.formGroup}>
-              <Text style={styles.label}>Type *</Text>
+            <View style={styles.formGroup}>
+              <Text style={styles.label}>Note</Text>
+              <TextInput
+                style={[styles.textInput, styles.textArea]}
+                value={notes}
+                onChangeText={setNotes}
+                placeholder="Enter any additional notes"
+                placeholderTextColor="#9CA3AF"
+                multiline
+                numberOfLines={4}
+                textAlignVertical="top"
+              />
+            </View>
+
+            <View style={styles.formGroup}>
+              <Text style={styles.label}>Type </Text>
               <View style={styles.pickerContainer}>
                 <Picker
                   selectedValue={type}
                   onValueChange={(itemValue) => setType(itemValue)}
                   style={styles.picker}
                 >
+                  <Picker.Item label="Medicine" value="medicine" />
                   <Picker.Item label="Prescription" value="prescription" />
                   <Picker.Item label="Lab Report" value="lab-report" />
                   <Picker.Item label="X-Ray" value="x-ray" />
@@ -149,32 +168,30 @@ const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
                   <Picker.Item label="Expired" value="expired" />
                 </Picker>
               </View>
-            </View> */}
-
-            <View style={styles.formGroup}>
-              <Text style={styles.label}>Reminder time *</Text>
-              <TextInput
-                style={styles.textInput}
-                value={remindertime}
-                onChangeText={setRemindertime}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor="#9CA3AF"
-              />
             </View>
 
+{type === 'medicine' && (
+  <>
             <View style={styles.formGroup}>
-              <Text style={styles.label}>Notes</Text>
-              <TextInput
-                style={[styles.textInput, styles.textArea]}
-                value={notes}
-                onChangeText={setNotes}
-                placeholder="Enter any additional notes"
-                placeholderTextColor="#9CA3AF"
-                multiline
-                numberOfLines={4}
-                textAlignVertical="top"
-              />
-            </View>
+      <Button  title="Set Starting & Taking Time" onPress={() => setShowStartingDatePicker(true)} />
+      <DatePicker
+        modal
+        open={showStartingDatePicker}
+        date={startingDate}
+        onConfirm={(date) => {
+          setShowStartingDatePicker(false)
+          setStartingDate(date)
+          setTakingTime(date.getHours() + ':' + date.getMinutes())
+        }}
+        onCancel={() => {
+          setShowStartingDatePicker(false)
+        }}
+      />
+    </View>
+
+           
+    </>)}
+
           </ScrollView>
 
           <View style={styles.modalFooter}>
@@ -277,6 +294,7 @@ const styles = StyleSheet.create({
   },
   picker: {
     height: 50,
+    color: '#000',
   },
   modalFooter: {
     flexDirection: 'row',

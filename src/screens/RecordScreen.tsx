@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -12,21 +12,22 @@ import {
   RefreshControl,
 } from 'react-native';
 import PrescriptionStorage from '../services/prescriptionStorage';
-
-const { width } = Dimensions.get('window');
+import prescriptionStorage from '../services/prescriptionStorage';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface Prescription {
   _id: string;
   userId: string;
   name: string;
-  type: 'prescription' | 'lab-report' | 'x-ray' | 'other';
+  type: 'prescription' | 'lab-report' | 'x-ray' | 'medicine' | 'other';
   status: 'active' | 'completed' | 'expired';
-  reminderDate: string;
   notes?: string;
-  secureUrl: string;
+  url: string;
   uploadDate: string;
-  createdAt: string;
-  updatedAt: string;
+  takingTime: string;
+    startingDate: string;
+    takingDays: number;
+  bytes: number;
 }
 
 const ReminderScreen: React.FC = () => {
@@ -34,15 +35,25 @@ const ReminderScreen: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    loadPrescriptions();
-  }, []);
+ 
+  useFocusEffect(
+    useCallback(() => {
+      loadPrescriptions();
+    }, [])
+  );
 
   const loadPrescriptions = async () => {
     try {
       setLoading(true);
       const data = await PrescriptionStorage.getAllPrescriptions();
+
+      if(!data) {
+        Alert.alert('Error', 'Failed to load prescriptions');
+        return;
+      } ;
+      console.log('Fetched prescriptions:', data);
       setPrescriptions(data);
+
     } catch (error) {
       console.error('Error loading prescriptions:', error);
       Alert.alert('Error', 'Failed to load prescriptions');
@@ -59,8 +70,10 @@ const ReminderScreen: React.FC = () => {
 
   const getTypeIcon = (type: string) => {
     switch (type) {
-      case 'prescription':
+      case 'medicine':
         return '💊';
+      case 'prescription':
+        return '📄';
       case 'lab-report':
         return '🩸';
       case 'x-ray':
@@ -96,27 +109,42 @@ const ReminderScreen: React.FC = () => {
     }
   };
 
-  const handlePrescriptionPress = (prescription: Prescription) => {
+ const handleDelete = (prescription : Prescription) => {
     Alert.alert(
-      prescription.name,
-      `Date: ${prescription.uploadDate}\nReminder: ${prescription.reminderDate}\n\nNotes: ${prescription.notes || 'No notes available'}`,
-      [{ text: 'OK' }]
+      'Delete Prescription',
+      `Are you sure you want to delete "${prescription.name}"?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await prescriptionStorage.deletePrescription(prescription._id);
+              loadPrescriptions();
+            } catch (error) {
+              Alert.alert('Error', 'Failed to delete prescription');
+            }
+          }
+        }
+      ]
     );
   };
 
-  const handleAddReminder = () => {
-    Alert.alert('Add Reminder', 'This will open the prescription upload screen');
-  };
+
 
   const PrescriptionCard: React.FC<{ prescription: Prescription }> = ({ prescription }) => (
-    <TouchableOpacity
+    <View
       style={styles.prescriptionCard}
-      onPress={() => handlePrescriptionPress(prescription)}
     >
+       
+
+
       <View style={styles.cardHeader}>
         <View style={styles.typeContainer}>
           <Text style={styles.typeIcon}>{getTypeIcon(prescription.type)}</Text>
           <Text style={styles.typeText}>
+
             {prescription.type.charAt(0).toUpperCase() + prescription.type.slice(1).replace('-', ' ')}
           </Text>
         </View>
@@ -126,26 +154,73 @@ const ReminderScreen: React.FC = () => {
       </View>
 
       <View style={styles.cardContent}>
+
+        <Image
+          source={{ uri: prescription.url }}
+          style={{ width: '100%', height: 200, borderRadius: 12, marginBottom: 12 }}
+          resizeMode="contain"
+        />
+
+<View style={{
+  flexDirection:'row',
+  justifyContent:'space-between',
+  marginBottom:5
+}}>
+  <View>
         <Text style={styles.prescriptionName}>{prescription.name}</Text>
-        <Text style={styles.prescriptionDate}>Uploaded: {prescription.uploadDate}</Text>
-        <Text style={styles.reminderDate}>Reminder: {prescription.reminderDate}</Text>
+
+        <Text style={styles.notes} numberOfLines={2}>{prescription.notes}</Text>
+
         
-        {prescription.notes && (
-          <Text style={styles.notes} numberOfLines={2}>
-            {prescription.notes}
+
+        <Text style={styles.prescriptionDate}>Uploaded At: {prescriptionStorage.formatUploadDate(prescription.uploadDate)}</Text>
+
+ <View style={{ flex: 1 }}>
+         
+          <Text style={{
+            fontSize: 12,
+            color: '#666',
+            marginBottom: 2
+          }}>
+            {prescriptionStorage.formatFileSize(prescription.bytes)}
           </Text>
-        )}
+          <Text style={{
+            fontSize: 12,
+            color: '#999'
+          }}>
+          Uploaded On : {prescriptionStorage.formatUploadDate(prescription.uploadDate)}
+          </Text>
+        </View>
+
+        </View>
+
+
+   {prescription.type === 'medicine' && (
+     <View style={{
+     
+     }}>
+           <Text style={styles.reminderDate}>Start Date: { prescriptionStorage.formatUploadDate(prescription.startingDate)}</Text>
+           <Text style={styles.reminderDate}>Taking Days: {  prescription.takingDays}</Text>
+           <Text style={styles.reminderDate}>Taking Time: {  prescription.takingTime}</Text>
+           </View>
+   )}
       </View>
 
       <View style={styles.cardFooter}>
-        <TouchableOpacity style={styles.viewButton}>
-          <Text style={styles.viewButtonText}>View Details</Text>
-        </TouchableOpacity>
+
         <TouchableOpacity style={styles.editButton}>
           <Text style={styles.editButtonText}>Edit</Text>
         </TouchableOpacity>
+
+        <TouchableOpacity style={styles.deleteButton} onPress={() => handleDelete(prescription)}>
+          <Text style={styles.deleteButtonText}>Delete</Text>
+        </TouchableOpacity>
+
+
       </View>
-    </TouchableOpacity>
+
+      </View>
+    </View>
   );
 
   const EmptyState: React.FC = () => (
@@ -157,9 +232,7 @@ const ReminderScreen: React.FC = () => {
       <Text style={styles.emptySubtitle}>
         Upload your first prescription to start managing your health reminders
       </Text>
-      <TouchableOpacity style={styles.addFirstButton} onPress={handleAddReminder}>
-        <Text style={styles.addFirstButtonText}>Upload First Prescription</Text>
-      </TouchableOpacity>
+      
     </View>
   );
 
@@ -183,7 +256,9 @@ const ReminderScreen: React.FC = () => {
             <ActivityIndicator size="large" color="#3B82F6" />
             <Text style={styles.loadingText}>Loading prescriptions...</Text>
           </View>
-        ) : prescriptions.length > 0 ? (
+
+        ) : prescriptions.length > 0 ? 
+        (
           <View style={styles.prescriptionsList}>
             {prescriptions.map((prescription) => (
               <PrescriptionCard key={prescription._id} prescription={prescription} />
@@ -320,6 +395,7 @@ const styles = StyleSheet.create({
   },
   cardContent: {
     padding: 16,
+    paddingTop:5
   },
   prescriptionName: {
     fontSize: 18,
@@ -336,7 +412,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#3B82F6',
     fontWeight: '500',
-    marginBottom: 12,
+    marginBottom: 2,
   },
   notes: {
     fontSize: 14,
@@ -349,17 +425,18 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingTop: 0,
     gap: 12,
+    marginTop:10
   },
-  viewButton: {
+  deleteButton: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#6c1301ff',
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 8,
     alignItems: 'center',
   },
-  viewButtonText: {
-    color: '#475569',
+  deleteButtonText: {
+    color: '#ffffffff',
     fontSize: 14,
     fontWeight: '500',
   },

@@ -13,7 +13,7 @@ const prescriptionSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['prescription', 'lab-report', 'x-ray', 'other'],
+    enum: ['prescription', 'lab-report', 'x-ray', 'other' , `medicine`],
     required: true
   },
   status: {
@@ -21,22 +21,26 @@ const prescriptionSchema = new mongoose.Schema({
     enum: ['active', 'completed', 'expired'],
     default: 'active'
   },
+  url: {
+    type: String,
+    trim: true , 
+    required: true
+  },
   notes: {
     type: String,
     trim: true
   },
-  reminderDate: {
-    type: Date,
-    required: true
-  },
-  // Cloudinary image details
-  publicId: {
+  takingTime: {
     type: String,
-    required: true
+    required: false
   },
- 
-  originalFilename: {
-    type: String
+  takingDays: {
+    type: Number,
+    required: false
+  },
+  startingDate: {
+    type: String,
+    required: false
   },
   format: {
     type: String
@@ -44,9 +48,7 @@ const prescriptionSchema = new mongoose.Schema({
   bytes: {
     type: Number
   },
-  thumbnail: {
-    type: String
-  },
+
   uploadDate: {
     type: Date,
     default: Date.now

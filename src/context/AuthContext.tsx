@@ -21,14 +21,6 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-
-  return context;
-};
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -61,7 +53,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const login = async (email: string, password: string): Promise<any> => {
     try {
-      setIsLoading(true);
       const response = await authService.login(email, password);
       if (response.success && response.token && response.user) {
         await AsyncStorage.setItem('authToken', response.token);
@@ -77,13 +68,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         message: 'Login failed',
       };
     } finally {
-      setIsLoading(false);
     }
   };
 
   const register = async (email: string, password: string, name: string): Promise<any> => {
     try {
-      setIsLoading(true);
       const response = await authService.register(email, password, name);
 
       if (response.success && response.token && response.user) {
@@ -101,7 +90,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         message: 'Register failed',
       };
     } finally {
-      setIsLoading(false);
     }
   };
 
@@ -131,3 +119,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
+
+  export const useAuth = () => {
+        const context = useContext(AuthContext);
+        if (!context) {
+          throw new Error('useAuth must be used within an AuthProvider');
+        }
+      
+        return context;
+      };

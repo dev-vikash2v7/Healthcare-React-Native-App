@@ -38,6 +38,7 @@ class AuthService {
       };
     }
   }
+ 
 
   async register(email: string, password: string, name: string): Promise<RegisterResponse> {
     try {

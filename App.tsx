@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, {  useEffect, useState } from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import {
   SafeAreaProvider,
@@ -6,9 +6,12 @@ import {
 
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+
+
+
 import HomeScreen from "./src/screens/HomeScreen";
 import PharmacyScreen from "./src/screens/PharmacyScreen";
-import ReminderScreen from "./src/screens/ReminderScreen";
+import ReminderScreen from "./src/screens/RecordScreen";
 import SplashScreen from "./src/screens/SplashScreen";
 import LoginScreen from "./src/screens/LoginScreen";
 import RegisterScreen from "./src/screens/RegisterScreen";
@@ -16,15 +19,16 @@ import PreLoader from "./src/components/PreLoader";
 import { AuthProvider , useAuth} from "./src/context/AuthContext";
 import Svg, { ClipPath, Defs, G, Path, Rect } from "react-native-svg";
 
-
 const Stack = createNativeStackNavigator();
-
-function BottomTabNavigator() {
-
 const BottomTab = createBottomTabNavigator();
 
 
+function BottomTabNavigator() {
+
+
+
   return (
+    
     <BottomTab.Navigator
       initialRouteName="Home"
       screenOptions={{
@@ -97,6 +101,8 @@ const BottomTab = createBottomTabNavigator();
     }}
   />
     </BottomTab.Navigator>
+
+   
   );
 }
 

@@ -1,6 +1,6 @@
+import AppConfig from "../config/appConfig";
 
-const BASE_URL = "https://healthcare-react-native-app.vercel.app/api";
-// const BASE_URL = "https://541b8386100a.ngrok-free.app/api";
+const BASE_URL = AppConfig.api.baseUrl;
 
 interface ApiResponse<T = any> {
   success: boolean;

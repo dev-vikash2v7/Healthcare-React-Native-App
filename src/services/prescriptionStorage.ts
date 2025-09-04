@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../utils/api';
 
 export interface StoredPrescription {
@@ -8,14 +9,17 @@ export interface StoredPrescription {
   status: 'active' | 'completed' | 'expired';
   notes?: string;
   reminderDate: string;
-  publicId: string;
   url: string;
-  originalFilename?: string;
   format?: string;
-  bytes?: number;
+  bytes: number;
   uploadDate: string;
   createdAt: string;
   updatedAt: string;
+
+  startingDate: string;
+  takingDays: number;
+  takingTime: string;
+
 }
 
 
@@ -23,11 +27,13 @@ class PrescriptionStorageService {
   
   async savePrescription(prescriptionData: {
     name: string;
-    type: 'prescription' | 'lab-report' | 'x-ray' | 'other';
+    type: 'prescription' | 'lab-report' | 'x-ray' |'medicine'| 'other';
     status?: 'active' | 'completed' | 'expired';
     notes?: string;
-    reminderDate: string;
     cloudinaryData: any;
+    takingTime: string;
+    startingDate: Date;
+    takingDays: number;
   }): Promise<StoredPrescription> {
     try {
       const prescription = {
@@ -35,15 +41,25 @@ class PrescriptionStorageService {
         type: prescriptionData.type,
         status: prescriptionData.status || 'active',
         notes: prescriptionData.notes || '',
-        reminderDate: prescriptionData.reminderDate,
-        publicId: prescriptionData.cloudinaryData.public_id,
+        startingDate: prescriptionData.startingDate.toDateString(),
+        takingDays: prescriptionData.takingDays,
+        takingTime: prescriptionData.takingTime,
+
         url: prescriptionData.cloudinaryData.secure_url,
-        originalFilename: prescriptionData.cloudinaryData.original_filename || 'prescription',
         format: prescriptionData.cloudinaryData.format,
         bytes: prescriptionData.cloudinaryData.bytes,
       };
+      // console.log('Saving prescription:', prescription);
 
-      const response = await Api.post('/api/prescriptions', prescription);
+      const response = await Api.post('/prescriptions', prescription , {
+        'Authorization': `Bearer ${await AsyncStorage.getItem('authToken')}`
+      });
+
+      if (response.success == false) {
+        throw new Error(response.message || 'Failed to save prescription');
+      }
+
+      console.log('Save prescription response:', response);
       return response.data;
 
     } catch (error) {
@@ -52,45 +68,37 @@ class PrescriptionStorageService {
     }
   }
 
-  async getAllPrescriptions(): Promise<StoredPrescription[]> {
+  async getAllPrescriptions( ): Promise<StoredPrescription[]> {
+    const token = await AsyncStorage.getItem('authToken');
     try {
-      const response = await Api.get('/api/prescriptions');
+      const response = await Api.get('/prescriptions' , {
+        'Authorization': `Bearer ${token}`
+      });
+      console.log('Get prescriptions response:', response);
       return response.data;
     } catch (error) {
       console.error('Error getting prescriptions:', error);
       return [];
     }
+
   }
 
-  async deletePrescription(id: string): Promise<void> {
+  async deletePrescription(prescriptionId: string): Promise<void> {
+    const token = await AsyncStorage.getItem('authToken');
     try {
-      await Api.delete(`/api/prescriptions/${id}`);
+      const response = await Api.delete(`/prescriptions/${prescriptionId}` , {
+        'Authorization': `Bearer ${token}`
+      });
+      console.log('Delete prescription response:', response);
+      if (response.success == false) {
+        throw new Error(response.message || 'Failed to delete prescription');
+      }
     } catch (error) {
-      console.error('Error deleting prescription:', error);
+      console.error('Error deleting prescriptions:', error);
       throw new Error('Failed to delete prescription');
     }
   }
 
-  async updatePrescription(id: string, updates: Partial<StoredPrescription>): Promise<StoredPrescription> {
-    try {
-      const response = await Api.put(`/api/prescriptions/${id}`, updates);
-      return response.data;
-    } catch (error) {
-      console.error('Error updating prescription:', error);
-      throw new Error('Failed to update prescription');
-    }
-  }
-
-  async clearAllPrescriptions(): Promise<void> {
-    try {
-      // Get all prescriptions and delete them one by one
-      const prescriptions = await this.getAllPrescriptions();
-      await Promise.all(prescriptions.map(p => this.deletePrescription(p._id)));
-    } catch (error) {
-      console.error('Error clearing prescriptions:', error);
-      throw new Error('Failed to clear prescriptions');
-    }
-  }
 
   formatFileSize(bytes: number): string {
     if (bytes < 1024) return bytes + ' B';
@@ -100,7 +108,11 @@ class PrescriptionStorageService {
 
   formatUploadDate(dateString: string): string {
     const date = new Date(dateString);
-    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { 
+    return date.toLocaleDateString() ;
+  }
+  formatUploadTime(dateString: string): string {
+    const date = new Date(dateString);
+    return date.toLocaleTimeString([], { 
       hour: '2-digit', 
       minute: '2-digit' 
     });

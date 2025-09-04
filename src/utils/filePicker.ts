@@ -1,6 +1,5 @@
 import { launchImageLibrary, launchCamera, ImagePickerResponse, MediaType } from 'react-native-image-picker';
-import DocumentPicker from 'react-native-document-picker';
-import { Alert, Platform, PermissionsAndroid } from 'react-native';
+import { Alert, Platform, PermissionsAndroid, Permission } from 'react-native';
 
 export interface FilePickerResult {
   success: boolean;
@@ -29,6 +28,9 @@ class FilePicker {
         return false;
       }
     }
+    
+   
+
     return true;
   }
 
@@ -128,123 +130,9 @@ class FilePicker {
     }
   }
 
-  async pickDocument(): Promise<FilePickerResult> {
-    try {
-      const result = await DocumentPicker.pick({
-        type: [
-          DocumentPicker.types.images,
-          DocumentPicker.types.pdf,
-        ],
-        copyTo: 'cachesDirectory',
-      });
+ 
 
-      console.log('DocumentPicker result:', result);
 
-      if (result && result.length > 0) {
-        const file = result[0];
-        return {
-          success: true,
-          file: {
-            uri:   file.uri,
-            type: file.type,
-            name: file.name,
-            size: file.size,
-          }
-        };
-      } else {
-        return {
-          success: false,
-          cancelled: true
-        };
-      }
-    } catch (error) {
-      console.log(error)
-      if ((error)) {
-        return {
-          success: false,
-          cancelled: true
-        };
-      } else {
-        return {
-          success: false,
-          error: 'Failed to pick document'
-        };
-      }
-    }
-  }
-
-  showImageSourceAlert(): Promise<FilePickerResult> {
-    return new Promise((resolve) => {
-      Alert.alert(
-        'Select Image Source',
-        'Choose how you want to add your prescription image',
-        [
-          {
-            text: 'Camera',
-            onPress: async () => {
-              const result = await this.pickImageFromCamera();
-              resolve(result);
-            }
-          },
-          {
-            text: 'Gallery',
-            onPress: async () => {
-              const result = await this.pickImageFromGallery();
-              resolve(result);
-            }
-          },
-          {
-            text: 'Cancel',
-            style: 'cancel',
-            onPress: () => resolve({
-              success: false,
-              cancelled: true
-            })
-          }
-        ]
-      );
-    });
-  }
-
-  async pickPrescriptionFile(): Promise<FilePickerResult> {
-    return new Promise((resolve) => {
-      Alert.alert(
-        'Upload Prescription',
-        'Select how you want to upload your prescription',
-        [
-          {
-            text: 'Take Photo',
-            onPress: async () => {
-              const result = await this.pickImageFromCamera();
-              resolve(result);
-            }
-          },
-          {
-            text: 'Choose from Gallery',
-            onPress: async () => {
-              const result = await this.pickImageFromGallery();
-              resolve(result);
-            }
-          },
-          {
-            text: 'Select Document',
-            onPress: async () => {
-              const result = await this.pickDocument();
-              resolve(result);
-            }
-          },
-          {
-            text: 'Cancel',
-            style: 'cancel',
-            onPress: () => resolve({
-              success: false,
-              cancelled: true
-            })
-          }
-        ]
-      );
-    });
-  }
 }
 
 export default new FilePicker();

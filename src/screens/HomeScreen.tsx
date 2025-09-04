@@ -4,12 +4,10 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   ScrollView,
   Image,
 } from 'react-native';
 import Header from '../components/Header';
-
 
 interface NavigationItemProps {
   title: string;
@@ -129,9 +127,8 @@ const HomeScreen: React.FC<  {navigation:any}> = ({navigation} ) => {
   return (
     <View style={styles.container}>
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Header Section */}
 
-        <Header/>
+        <Header />
 
        
        <NavigationGrid navigation={navigation}/>

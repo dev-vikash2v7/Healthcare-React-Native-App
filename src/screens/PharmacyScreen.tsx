@@ -9,6 +9,7 @@ import {
   Alert,
   ActivityIndicator,
   FlatList,
+  Button
 } from 'react-native';
 import FilePicker from '../utils/filePicker';
 import CloudinaryService from '../services/cloudinaryService';
@@ -200,14 +201,42 @@ const PharmacyScreen = () => {
 
 
 
-  const handleCameraAndGallery = async () => {
+  const handleCamera = async () => {
     try {
       setIsUploading(true);
       setUploadProgress('Selecting file...');
 
-      console.log('Starting camera/gallery selection...');
 
-      const fileResult = await FilePicker.pickPrescriptionFile();
+      const fileResult = await FilePicker.pickImageFromCamera();
+
+      if (!fileResult.success) {
+        if (!fileResult.cancelled) {
+          console.log('Camera/gallery error:', fileResult.error);
+          Alert.alert('Error', fileResult.error || 'Failed to select file');
+        }
+        return;
+      }
+
+      console.log('File selected from camera/gallery:', fileResult.file);
+      setUploadProgress('Uploading to cloud...');
+       await uploadPrescription(fileResult.file);
+
+    
+    } catch (error) {
+      console.error('Camera/gallery error:', error);
+      Alert.alert('Error', 'An unexpected error occurred');
+      setUploadProgress('');
+    } finally {
+      setIsUploading(false);
+    }
+  };
+  const handleGallery = async () => {
+    try {
+      setIsUploading(true);
+      setUploadProgress('Selecting file...');
+
+
+      const fileResult = await FilePicker.pickImageFromGallery();
 
       if (!fileResult.success) {
         if (!fileResult.cancelled) {
@@ -235,17 +264,19 @@ const PharmacyScreen = () => {
 
   const handleSavePrescription = async (prescriptionData: {
     name: string;
-    type: 'prescription' | 'lab-report' | 'x-ray' | 'other';
+    type: 'prescription' | 'lab-report' | 'x-ray' |'medicine'| 'other';
     status: 'active' | 'completed' | 'expired';
     notes: string;
-    reminderDate: string;
+    takingTime: string;
+    startingDate: Date;
+    takingDays: number;
   }) => {
     try {
 
-      console.log('Saving prescription...', {
-        ...prescriptionData,
-        cloudinaryData: uploadedFile
-      });
+      // console.log('Saving prescription...', {
+      //   ...prescriptionData,
+      //   cloudinaryData: uploadedFile
+      // });
       setUploadProgress('Saving prescription...');
       
       await PrescriptionStorage.savePrescription({
@@ -269,44 +300,7 @@ const PharmacyScreen = () => {
     }
   };
 
-  const handleUploadFile = async () => {
-    try {
-      setIsUploading(true);
-      setUploadProgress('Opening file picker...');
-
-      console.log('Starting file upload process...');
-      const fileResult = await FilePicker.pickDocument();
-
-      if (!fileResult.success) {
-        if (!fileResult.cancelled) {
-          console.log('File picker error:', fileResult.error);
-          Alert.alert('Error', fileResult.error || 'Failed to select document');
-        }
-        return;
-      }
-
-      console.log('File selected:', fileResult.file);
-      setUploadProgress('Uploading document...');
-
-      const file = {
-        uri: fileResult.file.uri,
-        type: fileResult.file.type,
-        fileName: fileResult.file.name,
-        fileSize: fileResult.file.size
-      };
-      
-       await uploadPrescription(file);
-
-    
-    } catch (error) {
-      console.error('Upload error:', error);
-      Alert.alert('Error', 'An unexpected error occurred');
-      setUploadProgress('');
-    } finally {
-      setIsUploading(false);
-    }
-  };
-
+ 
   const handleContinue = () => {
     if (uploadedFile) {
       Alert.alert('Continue', `Proceeding with uploaded file: ${uploadedFile.original_filename}`);
@@ -340,16 +334,7 @@ const PharmacyScreen = () => {
             </View>
           )}
 
-          {uploadedFile && (
-            <View style={styles.uploadedFileContainer}>
-              <Text style={styles.uploadedFileText}>
-                ✅ Uploaded: {uploadedFile.original_filename}
-              </Text>
-              <Text style={styles.uploadedFileSize}>
-                {Math.round(uploadedFile.bytes / 1024)} KB
-              </Text>
-            </View>
-          )}
+          
 
           <View style={styles.uploadOptionsContainer}>
             <TouchableOpacity
@@ -357,7 +342,7 @@ const PharmacyScreen = () => {
                 styles.uploadOption,
                 isUploading && styles.uploadOptionDisabled
               ]}
-              onPress={handleCameraAndGallery}
+              onPress={handleCamera}
               disabled={isUploading}
             >
               <View style={styles.uploadIcon}>
@@ -375,7 +360,7 @@ const PharmacyScreen = () => {
                 styles.uploadOption,
                 isUploading && styles.uploadOptionDisabled
               ]}
-              onPress={handleUploadFile}
+              onPress={handleGallery}
               disabled={isUploading}
             >
               <View style={styles.uploadIcon}>
